@@ -78,7 +78,6 @@ async def websocket_endpoint(websocket: WebSocket):
         await asyncio.sleep(1)
 
 
-
 @app.get("/")
 async def root():
     return HTMLResponse(content=open("test.html", "r").read())
