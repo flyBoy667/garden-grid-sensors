@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test WebSocket Homgar</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background-color: #1e1e1e; /* Fond sombre */
+            color: #d4d4d4; /* Texte clair */
+            line-height: 1.6;
+        }
+        h1 {
+            color: #569cd6; /* Bleu pour le titre */
+            border-bottom: 2px solid #3a3a3a;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #252526; /* Conteneur légèrement plus clair */
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        pre {
+            background-color: #000000; /* Noir pur pour le bloc de code */
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            white-space: pre-wrap; /* Permet le retour à la ligne */
+            word-wrap: break-word; /* Coupe les mots longs */
+            color: #9cdcfe; /* Couleur de texte pour le code */
+            border: 1px solid #3a3a3a;
+        }
+        .status {
+            margin-bottom: 15px;
+            font-weight: bold;
+            padding: 8px 12px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .status.connected {
+            background-color: #28a745; /* Vert pour connecté */
+            color: white;
+        }
+        .status.disconnected {
+            background-color: #dc3545; /* Rouge pour déconnecté */
+            color: white;
+        }
+        .status.error {
+            background-color: #ffc107; /* Jaune pour erreur */
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Test de Connexion WebSocket Homgar</h1>
+        <div class="status disconnected" id="websocket-status">Statut: Déconnecté</div>
+        <p>Données reçues du serveur WebSocket (mises à jour chaque seconde) :</p>
+        <pre id="data-display">En attente de données...</pre>
+    </div>
+
+    <script>
+        const dataDisplay = document.getElementById('data-display');
+        const websocketStatus = document.getElementById('websocket-status');
+        // Assurez-vous que votre serveur FastAPI tourne sur ce port (généralement 8000 par défaut)
+        const websocketUrl = "ws://localhost:8000/ws"; 
+
+        let ws;
+        let reconnectAttempts = 0;
+        const maxReconnectAttempts = 10;
+        const reconnectDelay = 3000; // 3 secondes
+
+        function updateStatus(statusText, className) {
+            websocketStatus.textContent = `Statut: ${statusText}`;
+            websocketStatus.className = `status ${className}`;
+        }
+
+        function connectWebSocket() {
+            if (reconnectAttempts >= maxReconnectAttempts) {
+                console.error("Nombre maximal de tentatives de reconnexion atteint. Abandon.");
+                updateStatus("Échec de la connexion (tentatives épuisées)", "error");
+                return;
+            }
+
+            updateStatus("Connexion...", "disconnected");
+            ws = new WebSocket(websocketUrl);
+
+            ws.onopen = (event) => {
+                console.log("Connecté au serveur WebSocket", event);
+                updateStatus("Connecté", "connected");
+                reconnectAttempts = 0; // Réinitialise les tentatives de reconnexion en cas de succès
+            };
+
+            ws.onmessage = (event) => {
+                console.log("Message reçu:", event.data);
+                try {
+                    const data = JSON.parse(event.data);
+                    dataDisplay.textContent = JSON.stringify(data, null, 2);
+                } catch (e) {
+                    dataDisplay.textContent = "Erreur de parsing JSON: " + event.data;
+                    console.error("Erreur de parsing JSON:", e);
+                }
+            };
+
+            ws.onclose = (event) => {
+                console.log("Déconnecté du serveur WebSocket", event);
+                updateStatus("Déconnecté", "disconnected");
+                reconnectAttempts++;
+                console.log(`Tentative de reconnexion dans ${reconnectDelay / 1000} secondes... (Tentative ${reconnectAttempts}/${maxReconnectAttempts})`);
+                setTimeout(connectWebSocket, reconnectDelay);
+            };
+
+            ws.onerror = (error) => {
+                console.error("Erreur WebSocket:", error);
+                updateStatus("Erreur", "error");
+                // L'événement onclose sera déclenché après onerror, gérant la reconnexion
+            };
+        }
+
+        // Connecte au chargement de la page
+        window.addEventListener('load', connectWebSocket);
+    </script>
+</body>
+</html>
