@@ -29,19 +29,24 @@ for device in devices:
     print("--------------------------------")
 
     for sensor in device.subdevices:
+        sensor_data = {}
         print("name: ", sensor.name)
         print("did: ", sensor.did)
         print("Type de capteur:", sensor.FRIENDLY_DESC)
 
         if hasattr(sensor, "moist_percent_current"):
-            print("moist_percent_current: ", sensor.moist_percent_current)
+            sensor_data["moist_percent_current"] = sensor.moist_percent_current
         if hasattr(sensor, "temp_fahrenheit") and sensor.temp_fahrenheit:
-            print(f"Température: {sensor.temp_fahrenheit:.1f}°F")
+            sensor_data["temp_fahrenheit"] = sensor.temp_fahrenheit
         if hasattr(sensor, "press_pa_current"):
-            print("press_pa_current: ", sensor.press_pa_current)
+            sensor_data["press_pa_current"] = sensor.press_pa_current
         if hasattr(sensor, "light_lux_current"):
-            print("light_lux_current: ", sensor.light_lux_current)
+            sensor_data["light_lux_current"] = sensor.light_lux_current
         if hasattr(sensor, "rf_rssi"):
-            print("Signal RF (RSSI): ", sensor.rf_rssi)
+            sensor_data["rf_rssi"] = sensor.rf_rssi
+
+        json_data.append(sensor_data)
 
         print("--------------------------------")
+
+print(json_data)
