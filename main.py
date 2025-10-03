@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.websockets import WebSocket
 from homgarapi import HomgarApi
@@ -76,3 +76,9 @@ async def websocket_endpoint(websocket: WebSocket):
         print("Sending data to websocket")
         await websocket.send_json(get_sensor_data())
         await asyncio.sleep(1)
+
+
+
+@app.get("/")
+async def root():
+    return HTMLResponse(content=open("test.html", "r").read())
