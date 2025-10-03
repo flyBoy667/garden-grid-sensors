@@ -35,8 +35,8 @@ for device in devices:
 
         if hasattr(sensor, "moist_percent_current"):
             print("moist_percent_current: ", sensor.moist_percent_current)
-        if hasattr(sensor, "temp_mk_current"):
-            print("temp_mk_current: ", sensor.temp_mk_current)
+        if hasattr(sensor, "temp_fahrenheit") and sensor.temp_fahrenheit:
+            print(f"Température: {sensor.temp_fahrenheit:.1f}°F")
         if hasattr(sensor, "press_pa_current"):
             print("press_pa_current: ", sensor.press_pa_current)
         if hasattr(sensor, "light_lux_current"):

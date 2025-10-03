@@ -207,6 +207,14 @@ class RainPointSoilMoistureSensor(HomgarSubDevice):
         self.temp_mk_current = None
         self.moist_percent_current = None
         self.light_lux_current = None
+    
+    @property
+    def temp_fahrenheit(self):
+        """Temperature in Fahrenheit"""
+        if self.temp_mk_current:
+            temp_celsius = self.temp_mk_current * 1e-3 - 273.15
+            return temp_celsius * 9/5 + 32
+        return None
 
     def _parse_device_specific_status_d_value(self, s):
         """
@@ -262,7 +270,10 @@ class RainPointSoilMoistureSensor(HomgarSubDevice):
     def __str__(self):
         s = super().__str__()
         if self.temp_mk_current:
-            s += f": {self.temp_mk_current*1e-3-273.15:.1f}°C / {self.moist_percent_current}% / {self.light_lux_current:.1f}lx"
+            # Convert from millikelvins to Fahrenheit: K -> C -> F
+            temp_celsius = self.temp_mk_current*1e-3-273.15
+            temp_fahrenheit = temp_celsius * 9/5 + 32
+            s += f": {temp_fahrenheit:.1f}°F / {self.moist_percent_current}% / {self.light_lux_current:.1f}lx"
         return s
 
 
