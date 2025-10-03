@@ -8,12 +8,12 @@
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 20px;
-            background-color: #1e1e1e; /* Fond sombre */
-            color: #d4d4d4; /* Texte clair */
+            background-color: #1e1e1e; 
+            color: #d4d4d4; 
             line-height: 1.6;
         }
         h1 {
-            color: #569cd6; /* Bleu pour le titre */
+            color: #569cd6; 
             border-bottom: 2px solid #3a3a3a;
             padding-bottom: 10px;
             margin-bottom: 20px;
@@ -21,19 +21,19 @@
         .container {
             max-width: 800px;
             margin: 0 auto;
-            background-color: #252526; /* Conteneur légèrement plus clair */
+            background-color: #252526; 
             padding: 25px;
             border-radius: 8px;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
         }
         pre {
-            background-color: #000000; /* Noir pur pour le bloc de code */
+            background-color: #000000; 
             padding: 15px;
             border-radius: 5px;
             overflow-x: auto;
-            white-space: pre-wrap; /* Permet le retour à la ligne */
-            word-wrap: break-word; /* Coupe les mots longs */
-            color: #9cdcfe; /* Couleur de texte pour le code */
+            white-space: pre-wrap; 
+            word-wrap: break-word; 
+            color: #9cdcfe; 
             border: 1px solid #3a3a3a;
         }
         .status {
@@ -44,15 +44,15 @@
             display: inline-block;
         }
         .status.connected {
-            background-color: #28a745; /* Vert pour connecté */
+            background-color: #28a745; 
             color: white;
         }
         .status.disconnected {
-            background-color: #dc3545; /* Rouge pour déconnecté */
+            background-color: #dc3545; 
             color: white;
         }
         .status.error {
-            background-color: #ffc107; /* Jaune pour erreur */
+            background-color: #ffc107; 
             color: #333;
         }
     </style>
@@ -66,15 +66,17 @@
     </div>
 
     <script>
+        const baseUrl = {{ base_url | tojson }};
+        const port = {{ port | tojson }};
+        console.log("baseUrl: ", baseUrl);
         const dataDisplay = document.getElementById('data-display');
         const websocketStatus = document.getElementById('websocket-status');
-        // Assurez-vous que votre serveur FastAPI tourne sur ce port (généralement 8000 par défaut)
-        const websocketUrl = "ws://localhost:8000/ws"; 
+        const websocketUrl = "ws://" + baseUrl + ":" + port + "/ws"; 
 
         let ws;
         let reconnectAttempts = 0;
         const maxReconnectAttempts = 10;
-        const reconnectDelay = 3000; // 3 secondes
+        const reconnectDelay = 3000; 
 
         function updateStatus(statusText, className) {
             websocketStatus.textContent = `Statut: ${statusText}`;
@@ -94,7 +96,7 @@
             ws.onopen = (event) => {
                 console.log("Connecté au serveur WebSocket", event);
                 updateStatus("Connecté", "connected");
-                reconnectAttempts = 0; // Réinitialise les tentatives de reconnexion en cas de succès
+                reconnectAttempts = 0; 
             };
 
             ws.onmessage = (event) => {
@@ -119,11 +121,11 @@
             ws.onerror = (error) => {
                 console.error("Erreur WebSocket:", error);
                 updateStatus("Erreur", "error");
-                // L'événement onclose sera déclenché après onerror, gérant la reconnexion
+                
             };
         }
 
-        // Connecte au chargement de la page
+        
         window.addEventListener('load', connectWebSocket);
     </script>
 </body>

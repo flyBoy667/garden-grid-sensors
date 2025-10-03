@@ -1,11 +1,21 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.websockets import WebSocket
+from fastapi.templating import Jinja2Templates
 from homgarapi import HomgarApi
 import yaml
 import asyncio
+import os
+import dotenv
 
+dotenv.load_dotenv()
+
+
+base_url = os.getenv("BASE_URL")
+port = os.getenv("PORT")
+
+templates = Jinja2Templates(directory="templates")
 
 app = FastAPI()
 
@@ -79,5 +89,5 @@ async def websocket_endpoint(websocket: WebSocket):
 
 
 @app.get("/")
-async def root():
-    return HTMLResponse(content=open("test.html", "r").read())
+async def root(request: Request):
+    return templates.TemplateResponse("test.html", {"request": request, "base_url": base_url, "port": port})
