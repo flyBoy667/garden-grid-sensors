@@ -90,4 +90,4 @@ async def websocket_endpoint(websocket: WebSocket):
 
 @app.get("/")
 async def root(request: Request):
-    return templates.TemplateResponse("test.html", {"request": request, "base_url": base_url, "port": port})
+    return templates.TemplateResponse("index.html", {"request": request, "base_url": base_url, "port": port})
