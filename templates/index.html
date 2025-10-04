@@ -71,7 +71,7 @@
         console.log("baseUrl: ", baseUrl);
         const dataDisplay = document.getElementById('data-display');
         const websocketStatus = document.getElementById('websocket-status');
-        const websocketUrl = "ws://" + baseUrl + ":" + port + "/ws"; 
+        const websocketUrl = "wss://" + baseUrl + ":" + port + "/ws"; 
 
         let ws;
         let reconnectAttempts = 0;
