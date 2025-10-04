@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Test WebSocket Homgar</title>
-    <!-- CSP élargie pour autoriser les connexions WebSocket (ws / wss) -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: http: data: blob 'unsafe-inline'; connect-src 'self' https: wss: ws:; img-src 'self' data: blob; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' https:">
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -70,17 +68,10 @@
     <script>
         const baseUrl = {{ base_url | tojson }};
         const port = {{ port | tojson }};
-        const prod = {{ prod | tojson }};
-        console.log("baseUrl:", baseUrl, "port:", port, "prod:", prod);
+        console.log("baseUrl: ", baseUrl);
         const dataDisplay = document.getElementById('data-display');
         const websocketStatus = document.getElementById('websocket-status');
-
-        // Construire l'URL WS/WSS de manière robuste
-        const host = (baseUrl && String(baseUrl).trim()) || window.location.hostname;
-        const portStr = (port && String(port).trim()) ? (":" + String(port).trim()) : (window.location.port ? (":" + window.location.port) : "");
-        const wsProto = (window.location.protocol === 'https:' || prod) ? 'wss' : 'ws';
-        const websocketUrl = `${wsProto}://${host}${portStr}/ws`;
-        console.log("WebSocket URL:", websocketUrl);
+        const websocketUrl = "ws://" + baseUrl + ":" + port + "/ws"; 
 
         let ws;
         let reconnectAttempts = 0;

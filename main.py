@@ -29,25 +29,6 @@ app.add_middleware(
 )
 
 
-# CSP: autoriser explicitement les connexions WebSocket en prod
-@app.middleware("http")
-async def csp_middleware(request: Request, call_next):
-    response = await call_next(request)
-    # Autorise par défaut 'self' et schémas ws/wss, plus un endpoint explicite si défini
-    ws_host = os.getenv("BASE_URL")  # ex: 78.138.58.186
-    ws_port = os.getenv("PORT")  # ex: 9000
-    explicit_ws = f" wss://{ws_host}:{ws_port}" if ws_host and ws_port else ""
-    csp = (
-        "default-src 'self' https: http: data: blob 'unsafe-inline'; "
-        f"connect-src 'self' https: wss: ws:{explicit_ws}; "
-        "img-src 'self' data: blob; "
-        "style-src 'self' 'unsafe-inline' https:; "
-        "script-src 'self' 'unsafe-inline' https:"
-    )
-    response.headers["Content-Security-Policy"] = csp
-    return response
-
-
 with open("config.yml", "r") as file:
     config = yaml.safe_load(file)
 
