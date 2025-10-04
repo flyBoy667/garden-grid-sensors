@@ -14,6 +14,7 @@ dotenv.load_dotenv()
 
 base_url = os.getenv("BASE_URL")
 port = os.getenv("PORT")
+prod = os.getenv("PROD")
 
 templates = Jinja2Templates(directory="templates")
 
@@ -90,4 +91,4 @@ async def websocket_endpoint(websocket: WebSocket):
 
 @app.get("/")
 async def root(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request, "base_url": base_url, "port": port})
+    return templates.TemplateResponse("index.html", {"request": request, "base_url": base_url, "port": port, "prod": prod})
